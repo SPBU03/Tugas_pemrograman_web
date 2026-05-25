@@ -13,16 +13,16 @@ return new class extends Migration
     {
         Schema::create('services', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('mobil_id')->constrained('mobils')->onUpdate('cascade')->onDelete('cascade');
+            $table->foreignId('mobil_id')->constrained('mobils')->onDelete('cascade');
             $table->string('nama_bengkel');
-            $table->text('alamat_bengkel');
+            $table->string('lokasi_bengkel');
+            $table->string('jenis_perawatan'); // Ganti Oli, Rem, dll
             $table->date('tanggal_service');
-            $table->string('jenis_service');
-            $table->integer('biaya_service');
-            $table->enum('status_service', ['Selesai', 'Proses'])->default('Selesai');
+            $table->string('jam_operasional'); // Contoh: 08:00 - 17:00 WIB
+            $table->string('status_bengkel')->default('Buka');
             $table->timestamps();
         });
-    }       
+    }      
 
     /**
      * Reverse the migrations.

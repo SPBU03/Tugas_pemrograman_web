@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Mobil;
+use App\Models\Pemesanan;
+use App\Models\Pembayaran;
+use App\Models\Service;
+use App\Models\Notifikasi;
 use Illuminate\Http\Request;
 
 class AdminDashboardController extends Controller

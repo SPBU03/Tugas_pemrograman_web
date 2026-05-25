@@ -9,18 +9,18 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-        public function up(): void
-        {
-            Schema::create('notifikasis', function (Blueprint $table) {
-                $table->id();
-                $table->foreignId('user_id')->constrained('users')->onUpdate('cascade')->onDelete('cascade');
-                $table->string('judul');
-                $table->text('pesan');
-                $table->enum('status_baca', ['Belum Dibaca', 'Sudah Dibaca'])->default('Belum Dibaca');
-                $table->date('tanggal_notifikasi');
-                $table->timestamps();
-            });
-        }
+    public function up(): void
+    {
+        Schema::create('notifikasis', function (Blueprint $table) {
+            $table->id();
+            $table->string('code_badge'); // Contoh: CS06, SM, DR2
+            $table->enum('kategori', ['pusat', 'pengguna', 'sistem', 'driver', 'keamanan']);
+            $table->string('judul');
+            $table->text('deskripsi');
+            $table->boolean('is_read')->default(false);
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

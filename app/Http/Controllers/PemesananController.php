@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Pemesanan;
+use App\Models\Mobil;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -54,21 +56,48 @@ class PemesananController extends Controller
         return redirect()->route('pesanan.index')->with('success', 'Pesanan Anda berhasil dibuat! Silakan tunggu konfirmasi admin.');
     }
 
-    // 2. Fungsi Menampilkan Halaman Riwayat Pesanan
+    // 2. Fungsi Menampilkan Halaman Riwayat Pesanan (Bisa Mendeteksi Multi-Role Admin & Customer)
     public function index(Request $request)
     {
-        $user_id = Auth::id();
-        
-        // Ambil data pesanan khusus milik user yang sedang login beserta data mobilnya
-        $query = Pemesanan::with('mobil')->where('user_id', $user_id)->orderBy('created_at', 'desc');
-
-        // FITUR FILTER: Tangkap status dari URL (contoh: ?status=menunggu)
+        $user = Auth::user();
         $status = $request->status ?? 'semua';
+
+        // --- SKENARIO 1: JIKA YANG LOGIN ADALAH ADMIN ---
+        if ($user && $user->role === 'admin') {
+            $query = Pemesanan::with(['mobil', 'user'])->orderBy('created_at', 'desc');
+
+            if ($status != 'semua') {
+                $dbStatus = ucfirst($status);
+                if ($status == 'menunggu') $dbStatus = 'Pending';
+                if ($status == 'dibatalkan') $dbStatus = 'Batal';
+                
+                $query->where('status_pemesanan', $dbStatus);
+            }
+
+            $pesanans = $query->get();
+
+            // Hitung statistik global untuk seluruh pesanan di sistem (Tampilan Admin)
+            $totalPesanan = Pemesanan::count();
+            $menunggu = Pemesanan::where('status_pemesanan', 'Pending')->count();
+            $selesai = Pemesanan::where('status_pemesanan', 'Selesai')->count();
+            $dibatalkan = Pemesanan::where('status_pemesanan', 'Batal')->count();
+
+            return view('pesanan.index', compact(
+                'pesanans', 
+                'status', 
+                'totalPesanan', 
+                'menunggu', 
+                'selesai', 
+                'dibatalkan'
+            ));
+        }
+
+        // --- SKENARIO 2: JIKA YANG LOGIN ADALAH CUSTOMER / PENGGUNA BIASA ---
+        $user_id = $user->id;
+        $query = Pemesanan::with('mobil')->where('user_id', $user_id)->orderBy('created_at', 'desc');
         
         if ($status != 'semua') {
             $dbStatus = ucfirst($status); 
-            
-            // Konversi nama status URL ke nama asli di database
             if ($status == 'menunggu') $dbStatus = 'Pending';
             if ($status == 'dibatalkan') $dbStatus = 'Batal';
             
@@ -77,13 +106,13 @@ class PemesananController extends Controller
 
         $pesanans = $query->get();
 
-        // Hitung angka statistik untuk Kartu Ringkasan di bagian atas
+        // Hitung angka statistik khusus milik user itu sendiri (Tampilan Customer)
         $totalPesanan = Pemesanan::where('user_id', $user_id)->count();
         $menunggu = Pemesanan::where('user_id', $user_id)->where('status_pemesanan', 'Pending')->count();
         $selesai = Pemesanan::where('user_id', $user_id)->where('status_pemesanan', 'Selesai')->count();
         $dibatalkan = Pemesanan::where('user_id', $user_id)->where('status_pemesanan', 'Batal')->count();
 
-        // Kirim semua variabel ke tampilan pesanan.index
+        // Mengarahkan ke halaman index milik customer biasa
         return view('pesanan.index', compact(
             'pesanans', 
             'status', 

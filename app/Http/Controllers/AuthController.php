@@ -23,26 +23,21 @@ class AuthController extends Controller
     // Memproses Data Registrasi
     public function store(Request $request)
     {
-        // 1. Validasi input dari form
+        // 1. Validasi input form wajib menyertakan 'nama'
         $request->validate([
             'nama' => 'required|string|max:255',
-            'username' => 'required|string|max:255|unique:users',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:6',
-            'role' => 'required|in:Penyewa,Admin', // Wajib memilih role
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // 2. Simpan user baru ke database
+        // 2. Simpan ke database dengan menyertakan data 'nama'
         User::create([
-            'nama' => $request->nama,
-            'username' => $request->username,
+            'nama' => $request->nama, // <--- PASTIKAN BARIS INI ADA
             'email' => $request->email,
-            'password' => bcrypt($request->password), // Enkripsi password
-            'role' => $request->role,
+            'password' => bcrypt($request->password),
         ]);
 
-        // 3. Kembalikan ke halaman login dengan pesan sukses
-        return redirect()->route('login')->with('success', 'Akun berhasil dibuat! Silakan login untuk melanjutkan.');
+        return redirect()->route('login')->with('success', 'Registrasi berhasil!');
     }
 
     // Memproses Login
@@ -58,16 +53,19 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            // 3. Arahkan berdasarkan jenis akun (Role)
-            if (auth()->user()->role === 'Admin') {
-                return redirect()->intended('/dashboardadmin')->with('success', 'Selamat datang kembali, Admin!');
+            // 3. Arahkan berdasarkan jenis akun (Role) - UBAH MENJADI HURUF KECIL
+            // Di dalam AuthController.php bagian login sukses:
+            if (auth()->user()->role === 'admin') {
+                return redirect()->intended('/admin')->with('success', 'Selamat datang kembali, Admin!');
             }
 
-            // Jika dia Penyewa
-            return redirect()->intended('/dashboard')->with('success', 'Berhasil login! Selamat datang di GoRent.');
+            // Jika dia pengguna/customer biasa, arahkan ke rute barunya:
+            if (auth()->user()->role === 'pengguna') {
+            return redirect()->route('customer.dashboard')->with('success', 'Berhasil login! Selamat datang di GoRent.');
+            }
         }
-
         // Jika salah email/password
+
         return back()->withErrors([
             'email' => 'Email atau password yang Anda masukkan salah.',
         ])->onlyInput('email');

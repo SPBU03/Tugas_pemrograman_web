@@ -68,6 +68,7 @@
             background: white; border: 2px solid transparent; padding: 10px 25px; border-radius: 20px;
             font-weight: 600; color: var(--secondary); box-shadow: var(--shadow); white-space: nowrap;
             transition: 0.3s;
+            text-decoration: none;
         }
         .filter-btn.active {
             background: var(--primary);
@@ -87,7 +88,10 @@
             padding: 6px 20px; font-weight: 700; position: absolute; right: 25px; top: 25px;
             font-size: 12px;
         }
-        .status-berjalan { background: #FFF4E5; color: #D97706; }
+        .status-menunggu { background: #FEF3C7; color: #D97706; }
+        .status-berjalan { background: #E0F2FE; color: #0369A1; }
+        .status-selesai { background: #DCFCE7; color: #15803D; }
+        .status-dibatalkan { background: #FEE2E2; color: #DC2626; }
 
         .customer-photo { width: 90px; height: 90px; border-radius: 20px; object-fit: cover; border: 3px solid var(--bg); }
 
@@ -115,7 +119,7 @@
             display: flex; align-items: center; justify-content: space-between;
             margin-top: 10px; border-top: 1px solid #F1F5F9; padding-top: 15px;
         }
-        .car-img-sm { width: 140px; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1)); }
+        .car-img-sm { width: 140px; hieght: 80px; object-fit: cover; border-radius: 12px; }
         .car-name-sm { font-size: 17px; font-weight: 800; color: var(--secondary); text-align: right; line-height: 1.2; }
 
         /* ACTION BUTTONS STYLE */
@@ -168,7 +172,10 @@
         <a href="{{ route('laporan.index') }}" class="menu-link"><i class="bi bi-file-earmark-bar-graph-fill"></i> Laporan</a>
         <a href="{{ route('pembaruan.index') }}" class="menu-link"><i class="bi bi-megaphone-fill"></i> Pembaruan Info</a>
         <hr>
-        <a href="#" class="menu-link text-danger"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="menu-link text-danger border-0 bg-transparent w-full text-start"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+        </form>
     </div>
 </div>
 
@@ -203,142 +210,82 @@
         </div>
     </div>
 
+    @if(session('success'))
+        <div class="alert alert-success mt-4 rounded-4 fw-bold shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+        </div>
+    @endif
+
     <div class="order-filter-row">
-        <button class="filter-btn active" onclick="filterData('all', this)">Semua Pesanan</button>
-        <button class="filter-btn" onclick="filterData('berjalan', this)">Sedang Berjalan</button>
-        <button class="filter-btn" onclick="filterData('selesai', this)">Selesai</button>
+        <a href="?status=semua" class="filter-btn {{ $status == 'semua' ? 'active' : '' }}">Semua Pesanan</a>
+        <a href="?status=menunggu" class="filter-btn {{ $status == 'menunggu' ? 'active' : '' }}">Menunggu</a>
+        <a href="?status=selesai" class="filter-btn {{ $status == 'selesai' ? 'active' : '' }}">Selesai</a>
+        <a href="?status=dibatalkan" class="filter-btn {{ $status == 'dibatalkan' ? 'active' : '' }}">Dibatalkan</a>
     </div>
 
     <div id="containerPesanan">
-
-        <div class="order-card" data-status="selesai">
-            <span class="order-status-badge">Selesai</span>
-            <div class="text-center mb-3"><i class="bi bi-chevron-down fs-4 text-muted"></i></div>
-            <div class="d-flex align-items-center gap-4 mb-4">
-                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200" class="customer-photo" alt="User">
-                <div>
-                    <span class="order-id-label">ID CUSTOMER</span><br>
-                    <span class="order-id-val">PALU-CUS-25-3004</span>
+        @forelse($pesanans as $pesanan)
+            <div class="order-card">
+                <span class="order-status-badge 
+                    {{ $pesanan->status_pemesanan == 'Pending' ? 'status-menunggu' : '' }}
+                    {{ $pesanan->status_pemesanan == 'Selesai' ? 'status-selesai' : '' }}
+                    {{ $pesanan->status_pemesanan == 'Batal' ? 'status-dibatalkan' : '' }}
+                ">
+                    {{ $pesanan->status_pemesanan }}
+                </span>
+                
+                <div class="text-center mb-3"><i class="bi bi-chevron-down fs-4 text-muted"></i></div>
+                
+                <div class="d-flex align-items-center gap-4 mb-4">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200" class="customer-photo" alt="User">
+                    <div>
+                        <span class="order-id-label">ID CUSTOMER</span><br>
+                        <span class="order-id-val">GORENT-USR-{{ $pesanan->user_id ?? '000' }}</span>
+                    </div>
                 </div>
-            </div>
-            <div class="order-details-info">
-                <div class="detail-row"><div class="detail-label">Nama</div><div class="detail-value">: Narsyah Fitri</div></div>
-                <div class="detail-row"><div class="detail-label">NIK</div><div class="detail-value">: 74302587286034</div></div>
-                <div class="detail-row"><div class="detail-label">Tipe sewa</div><div class="detail-value">: Lepas Kunci</div></div>
-            </div>
-            <div class="rent-info-grid">
-                <div class="rent-box-item"><p>Ambil</p><h6>16 Nov 2025</h6></div>
-                <div class="rent-box-item"><p>Kembali</p><h6>21 Nov 2025</h6></div>
-                <div class="rent-box-item"><p>Durasi</p><div class="pill-duration">5 Hari</div></div>
-            </div>
-            <div class="car-preview-footer">
-                <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400" class="car-img-sm" alt="Civic">
-                <div>
-                    <div class="car-name-sm mb-2">Honda<br>Civic Sedan</div>
-                    <div class="action-button-group">
-                        <button class="btn-warning-custom">! Peringatan</button>
-                        <a href="{{ route('pesanan.detail') }}?id=3004" class="btn-detail-custom"><i class="bi bi-file-earmark-text-fill"></i> Detail</a>
+                
+                <div class="order-details-info">
+                    <div class="detail-row"><div class="detail-label">Nama</div><div class="detail-value">: {{ $pesanan->user->nama ?? 'Pelanggan GoRent' }}</div></div>
+                    <div class="detail-row"><div class="detail-label">Lokasi Ambil</div><div class="detail-value">: {{ $pesanan->lokasi_pengambilan ?? '-' }}</div></div>
+                    <div class="detail-row"><div class="detail-label">Total Bayar</div><div class="detail-value" style="color: #15803d;">: Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</div></div>
+                </div>
+                
+                <div class="rent-info-grid">
+                    <div class="rent-box-item"><p>Ambil</p><h6>{{ \Carbon\Carbon::parse($pesanan->tanggal_pengambilan)->format('d M Y') }}</h6></div>
+                    <div class="rent-box-item"><p>Kembali</p><h6>{{ \Carbon\Carbon::parse($pesanan->tanggal_pengembalian)->format('d M Y') }}</h6></div>
+                    <div class="rent-box-item">
+                        <p>Durasi</p>
+                        <div class="pill-duration">
+                            {{ \Carbon\Carbon::parse($pesanan->tanggal_pengambilan)->diffInDays(\Carbon\Carbon::parse($pesanan->tanggal_pengembalian)) ?: 1 }} Hari
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="car-preview-footer">
+                    @if($pesanan->mobil && $pesanan->mobil->foto)
+                        <img src="{{ asset('storage/' . $pesanan->mobil->foto) }}" class="car-img-sm" alt="Mobil">
+                    @else
+                        <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400" class="car-img-sm" alt="Default Mobil">
+                    @endif
+                    <div>
+                        <div class="car-name-sm mb-2">{{ $pesanan->mobil->nama_mobil ?? 'Unit Armada' }}</div>
+                        <div class="action-button-group">
+                            <button class="btn-warning-custom">! Peringatan</button>
+                            <a href="{{ route('admin.pesanan.detail', ['id' => $pesanan->id]) }}" class="btn-detail-custom"><i class="bi bi-file-earmark-text-fill"></i> Detail</a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="order-card" data-status="berjalan">
-            <span class="order-status-badge status-berjalan">Berjalan</span>
-            <div class="text-center mb-3"><i class="bi bi-chevron-down fs-4 text-muted"></i></div>
-            <div class="d-flex align-items-center gap-4 mb-4">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" class="customer-photo" alt="User">
-                <div>
-                    <span class="order-id-label">ID CUSTOMER</span><br>
-                    <span class="order-id-val">PALU-CUS-25-3009</span>
-                </div>
+        @empty
+            <div class="text-center bg-white rounded-5 p-5 shadow-sm border border-gray-100">
+                <i class="bi bi-folder-x fs-1 text-muted"></i>
+                <h5 class="fw-bold mt-3" style="color: var(--secondary);">Tidak Ada Data Pesanan</h5>
+                <p class="text-muted small">Belum ada transaksi sewa mobil masuk yang terdaftar di sistem database.</p>
             </div>
-            <div class="order-details-info">
-                <div class="detail-row"><div class="detail-label">Nama</div><div class="detail-value">: Saparuddin</div></div>
-                <div class="detail-row"><div class="detail-label">NIK</div><div class="detail-value">: 74309991283300</div></div>
-                <div class="detail-row"><div class="detail-label">Tipe sewa</div><div class="detail-value">: Dengan Supir</div></div>
-            </div>
-            <div class="rent-info-grid">
-                <div class="rent-box-item"><p>Ambil</p><h6>20 Nov 2025</h6></div>
-                <div class="rent-box-item"><p>Kembali</p><h6>23 Nov 2025</h6></div>
-                <div class="rent-box-item"><p>Durasi</p><div class="pill-duration">3 Hari</div></div>
-            </div>
-            <div class="car-preview-footer">
-                <img src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=400" class="car-img-sm" alt="Veloz">
-                <div>
-                    <div class="car-name-sm mb-2">Toyota<br>Veloz 2021</div>
-                    <div class="action-button-group">
-                        <button class="btn-warning-custom">! Peringatan</button>
-                        <a href="{{ route('pesanan.detail') }}?id=3009" class="btn-detail-custom"><i class="bi bi-file-earmark-text-fill"></i> Detail</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="order-card" data-status="berjalan">
-            <span class="order-status-badge status-berjalan">Berjalan</span>
-            <div class="text-center mb-3"><i class="bi bi-chevron-down fs-4 text-muted"></i></div>
-            <div class="d-flex align-items-center gap-4 mb-4">
-                <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200" class="customer-photo" alt="User">
-                <div>
-                    <span class="order-id-label">ID CUSTOMER</span><br>
-                    <span class="order-id-val">PALU-CUS-25-4110</span>
-                </div>
-            </div>
-            <div class="order-details-info">
-                <div class="detail-row"><div class="detail-label">Nama</div><div class="detail-value">: Moh. Ruhel</div></div>
-                <div class="detail-row"><div class="detail-label">NIK</div><div class="detail-value">: 74301122883344</div></div>
-                <div class="detail-row"><div class="detail-label">Tipe sewa</div><div class="detail-value">: Lepas Kunci</div></div>
-            </div>
-            <div class="rent-info-grid">
-                <div class="rent-box-item"><p>Ambil</p><h6>22 Nov 2025</h6></div>
-                <div class="rent-box-item"><p>Kembali</p><h6>24 Nov 2025</h6></div>
-                <div class="rent-box-item"><p>Durasi</p><div class="pill-duration">2 Hari</div></div>
-            </div>
-            <div class="car-preview-footer">
-                <img src="https://imgcdn.oto.com/medium/gallery/exterior/28/1635/mitsubishi-xpander-17705.jpg" class="car-img-sm" alt="Xpander">
-                <div>
-                    <div class="car-name-sm mb-2">Mitsubishi<br>Xpander Cross</div>
-                    <div class="action-button-group">
-                        <button class="btn-warning-custom">! Peringatan</button>
-                        <a href="{{ route('pesanan.detail') }}?id=4110" class="btn-detail-custom"><i class="bi bi-file-earmark-text-fill"></i> Detail</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+        @endforelse
     </div>
 </main>
 
-<div class="app-bottom-nav">
-    <a href="{{ route('admin.dashboard') }}" class="nav-item-app"><i class="bi bi-house-door-fill"></i><span>Beranda</span></a>
-    <a href="{{ route('notifikasi.index') }}" class="nav-item-app"><i class="bi bi-bell-fill"></i><span>Notifikasi</span></a>
-    <a href="{{ route('pesanan.index') }}" class="nav-item-app active"><i class="bi bi-calendar-check-fill"></i><span>Pesanan</span></a>
-    <a href="{{ route('profil.index') }}" class="nav-item-app"><i class="bi bi-person-fill"></i><span>Profil</span></a>
-</div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-    // Fungsi Manajemen Filter Status Pesanan secara Realtime
-    function filterData(status, btn) {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        const cards = document.querySelectorAll('.order-card');
-        cards.forEach(card => {
-            if (status === 'all') {
-                card.style.display = 'block';
-            } else {
-                if (card.getAttribute('data-status') === status) {
-                    card.style.display = 'block';
-                } else {
-                    card.style.display = 'none';
-                }
-            }
-        });
-    }
-</script>
-
 </body>
 </html>

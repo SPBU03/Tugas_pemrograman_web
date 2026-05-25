@@ -197,7 +197,7 @@
                         <i class="bi bi-calendar-range-fill"></i>
                     </div>
                 </div>
-                <a href="{{ route('pesanan.hari') }}" class="btn-selengkapnya-web">
+                {{-- <a href="{{ route('pesanan.hari') }}" class="btn-selengkapnya-web"> --}}
                     <span>Selengkapnya</span>
                     <i class="bi bi-arrow-right-short fs-5"></i>
                 </a>

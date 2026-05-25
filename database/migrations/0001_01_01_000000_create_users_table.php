@@ -25,8 +25,8 @@ return new class extends Migration
             $table->date('tanggal_lahir')->nullable();
             $table->enum('jenis_kelamin', ['Laki-laki', 'Perempuan'])->nullable();
             
-            // Penentu Hak Akses Sistem
-            $table->enum('role', ['Penyewa', 'Admin'])->default('Penyewa');
+            // UBAH MENJADI SEPERTI INI:
+            $table->string('role')->default('pengguna');
             
             $table->rememberToken();
             $table->timestamps();
