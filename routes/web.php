@@ -12,7 +12,7 @@ use App\Http\Controllers\SyaratController;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes - GoRent Enterprise System (Fix Redirect & Nama Rute)
+| Web Routes - GoRent Enterprise System (Solusi Fix Multi-Role Login)
 |--------------------------------------------------------------------------
 */
 
@@ -33,11 +33,11 @@ Route::middleware('guest')->group(function () {
 });
 
 // =========================================================================
-// 2. KELOMPOK RUTE KHUSUS ADMIN
+// 2. KELOMPOK RUTE KHUSUS ADMIN (Prefix URL: /admin)
 // =========================================================================
 Route::prefix('admin')->group(function () {
     
-    // Beranda Dashboard Utama Admin (Diakses via URL: /admin)
+    // Beranda Dashboard Utama Admin
     Route::get('/', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
     // Kelompok Fitur Kelola Armada Mobil Sisi Admin
@@ -59,14 +59,12 @@ Route::prefix('admin')->group(function () {
     Route::get('/pembaruan', function () { return view('kelola.pembaruaninfo'); })->name('pembaruan.index');
     Route::get('/ulasan', [UlasanController::class, 'index'])->name('ulasan.index');
 
-// Fitur Kelola Transaksi Pesanan Sisi Admin (Diberi name ganda agar tombol navbar lawas tidak error)
+    // Fitur Kelola Transaksi Pesanan Sisi Admin (Diberi prefix nama admin agar aman)
     Route::prefix('pesanan')->name('admin.pesanan.')->group(function () {
-        Route::get('/', [PemesananController::class, 'index'])->name('index')->name('pesanan.index');
+        Route::get('/', [PemesananController::class, 'index'])->name('index');
         Route::get('/detail/{id}', [PemesananController::class, 'show'])->name('detail');
         Route::get('/hari', [PemesananController::class, 'hariIni'])->name('hari');
     });
-
-    Route::get('/admin/pesanan', [PemesananController::class, 'index'])->name('pesanan.index');
 
     // Fitur Pendukung Halaman Utama Admin
     Route::get('/service', function () { return view('service'); })->name('service.index');
@@ -78,12 +76,27 @@ Route::prefix('admin')->group(function () {
 // 3. KELOMPOK RUTE PENGGUNA / CUSTOMER (Dashboard Default Penyewa)
 // =========================================================================
 Route::middleware('auth')->group(function () {
-    // Dipisah namanya menjadi 'customer.dashboard' agar tidak bentrok dengan admin
+    // Jalur khusus untuk dashboard customer
     Route::get('/dashboard', [PemesananController::class, 'index'])->name('customer.dashboard');
     
     // Rute detail pesanan untuk sisi pengguna biasa
     Route::get('/pesanan/detail/{id}', [PemesananController::class, 'show'])->name('pesanan.detail');
     
+    // 🚀 TAMBAHKAN KEDUA BARIS INI AGAR MENU SIDEBAR CUSTOMER BERJALAN LANCAR
+    Route::get('/bantuan', [BantuanController::class, 'index'])->name('bantuan.index');
+    Route::get('/syarat-ketentuan', [SyaratController::class, 'index'])->name('syarat.index');
+    
     Route::post('/checkout', [PemesananController::class, 'checkout'])->name('pemesanan.checkout');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
+
+// =========================================================================
+// 4. JALUR PENGAMAN (Rute Bayangan Penyelamat Navigasi Blade Lama)
+// =========================================================================
+// Penyelamat tombol navigasi admin baris 197
+Route::get('/admin/pesanan-log-system', [PemesananController::class, 'index'])->name('pesanan.index');
+
+// 🚀 TAMBAHKAN BARIS INI: Penyelamat tombol menu sidebar customer baris 16 agar tidak crash
+Route::get('/dashboard/redirect-fix', function() {
+    return redirect()->route('customer.dashboard');
+})->name('dashboard');
